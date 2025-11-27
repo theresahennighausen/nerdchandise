@@ -50,9 +50,9 @@ const ProductCard = ({ product }: ProductCardProps) => {
         </div>
 
         {/* Price and Action */}
-        <div className="flex items-center justify-between pt-2">
+        <div className="flex items-center justify-between pt-3 gap-3">
           <span className="terminal-font text-lg font-bold text-primary">
-            ${product.price.toFixed(2)}
+            {product.price.toFixed(2).replace('.', ',')} €
           </span>
           <Button
             size="sm"

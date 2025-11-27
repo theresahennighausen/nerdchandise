@@ -3,6 +3,7 @@ import { Search, ShoppingCart, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Slider } from "@/components/ui/slider";
 import ProductCard from "@/components/ProductCard";
 import { products } from "@/data/products";
 
@@ -10,12 +11,19 @@ const Index = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [priceRange, setPriceRange] = useState<string>("");
+  const [maxPrice, setMaxPrice] = useState<number[]>([150]);
   const [showFilters, setShowFilters] = useState(true);
 
-  const categories = ["Apparel", "Accessories", "Stickers", "Desk Items"];
-  const tags = ["#java", "#regex", "#darkmode", "#vim", "#git", "#docker"];
-  const priceRanges = ["$0-$20", "$20-$50", "$50-$100", "$100+"];
+  const categories = [
+    "T-Shirts",
+    "Hoodies",
+    "DevBoost Specialty Coffee Roast",
+    "Stickers",
+    "Mugs",
+    "Crazy Keyboards",
+    "Socks"
+  ];
+  const tags = ["#prio0", "#AndersStattGleich", "#pixelart", "#devfluencer", "#coffeedaily"];
 
   const toggleCategory = (category: string) => {
     setSelectedCategories(prev =>
@@ -126,30 +134,23 @@ const Index = () => {
                   </div>
                 </div>
 
-                {/* Price Range */}
+                {/* Price Range Slider */}
                 <div>
                   <h3 className="terminal-font text-sm text-terminal-green mb-3">
-                    --price_range
+                    --price_max
                   </h3>
-                  <div className="space-y-2">
-                    {priceRanges.map(range => (
-                      <label
-                        key={range}
-                        className="flex items-center gap-2 cursor-pointer group"
-                      >
-                        <input
-                          type="radio"
-                          name="price"
-                          value={range}
-                          checked={priceRange === range}
-                          onChange={(e) => setPriceRange(e.target.value)}
-                          className="accent-primary"
-                        />
-                        <span className="text-sm group-hover:text-primary transition-colors">
-                          {range}
-                        </span>
-                      </label>
-                    ))}
+                  <div className="space-y-3">
+                    <Slider
+                      min={0}
+                      max={200}
+                      step={5}
+                      value={maxPrice}
+                      onValueChange={setMaxPrice}
+                      className="w-full"
+                    />
+                    <div className="terminal-font text-sm text-primary">
+                      ≤ {maxPrice[0].toFixed(2).replace('.', ',')} €
+                    </div>
                   </div>
                 </div>
 
@@ -159,7 +160,7 @@ const Index = () => {
                   onClick={() => {
                     setSelectedCategories([]);
                     setSelectedTags([]);
-                    setPriceRange("");
+                    setMaxPrice([150]);
                   }}
                 >
                   clear_filters()
@@ -238,7 +239,7 @@ const Index = () => {
               <div className="border-t border-border pt-4">
                 <div className="flex justify-between terminal-font text-sm mb-4">
                   <span className="text-muted-foreground">total:</span>
-                  <span className="text-primary font-semibold">$0.00</span>
+                  <span className="text-primary font-semibold">0,00 €</span>
                 </div>
                 <Button disabled className="w-full terminal-font">
                   checkout()

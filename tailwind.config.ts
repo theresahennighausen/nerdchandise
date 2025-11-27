@@ -58,6 +58,7 @@ export default {
           border: "hsl(var(--terminal-border))",
           glow: "hsl(var(--terminal-glow))",
         },
+        goldmohn: "hsl(var(--goldmohn))",
       },
       borderRadius: {
         lg: "var(--radius)",

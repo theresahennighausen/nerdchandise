@@ -28,8 +28,8 @@ All colors MUST be HSL.
     --muted: 226 15% 18%;
     --muted-foreground: 180 20% 65%;
 
-    /* Terminal green accent */
-    --accent: 120 100% 40%;
+    /* DevBoost green accent */
+    --accent: 81 44% 57%;
     --accent-foreground: 226 15% 10%;
 
     --destructive: 0 70% 50%;
@@ -43,10 +43,13 @@ All colors MUST be HSL.
 
     /* Terminal UI colors */
     --terminal-prompt: 183 50% 58%;
-    --terminal-green: 120 100% 40%;
+    --terminal-green: 81 44% 57%;
     --terminal-cursor: 183 50% 58%;
     --terminal-border: 183 30% 30%;
     --terminal-glow: 183 50% 58%;
+    
+    /* Optional secondary accent */
+    --goldmohn: 27 100% 56%;
   }
 }
 
