@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Search, ShoppingCart, ChevronDown, ChevronUp } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Search, ShoppingCart, ChevronDown, ChevronUp, Minus, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -7,12 +7,20 @@ import { Slider } from "@/components/ui/slider";
 import ProductCard from "@/components/ProductCard";
 import { products } from "@/data/products";
 
+interface CartItem {
+  id: number;
+  name: string;
+  price: number;
+  quantity: number;
+}
+
 const Index = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [maxPrice, setMaxPrice] = useState<number[]>([150]);
   const [showFilters, setShowFilters] = useState(true);
+  const [cart, setCart] = useState<CartItem[]>([]);
 
   const categories = [
     "T-Shirts",
@@ -39,6 +47,80 @@ const Index = () => {
     );
   };
 
+  // Filter products based on all criteria
+  const filteredProducts = useMemo(() => {
+    return products.filter(product => {
+      // Category filter
+      if (selectedCategories.length > 0 && !selectedCategories.includes(product.category)) {
+        return false;
+      }
+
+      // Tag filter
+      if (selectedTags.length > 0 && !selectedTags.some(tag => product.tags.includes(tag))) {
+        return false;
+      }
+
+      // Price filter
+      if (product.price > maxPrice[0]) {
+        return false;
+      }
+
+      // Search filter
+      if (searchQuery.trim()) {
+        const query = searchQuery.toLowerCase();
+        const matchesName = product.name.toLowerCase().includes(query);
+        const matchesDescription = product.description.toLowerCase().includes(query);
+        if (!matchesName && !matchesDescription) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }, [selectedCategories, selectedTags, maxPrice, searchQuery]);
+
+  // Cart functions
+  const addToCart = (productId: number) => {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+
+    setCart(prev => {
+      const existingItem = prev.find(item => item.id === productId);
+      if (existingItem) {
+        return prev.map(item =>
+          item.id === productId
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+      return [...prev, { id: product.id, name: product.name, price: product.price, quantity: 1 }];
+    });
+  };
+
+  const updateQuantity = (productId: number, delta: number) => {
+    setCart(prev => {
+      return prev.map(item =>
+        item.id === productId
+          ? { ...item, quantity: Math.max(0, item.quantity + delta) }
+          : item
+      ).filter(item => item.quantity > 0);
+    });
+  };
+
+  const removeFromCart = (productId: number) => {
+    setCart(prev => prev.filter(item => item.id !== productId));
+  };
+
+  const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  const clearFilters = () => {
+    setSelectedCategories([]);
+    setSelectedTags([]);
+    setMaxPrice([150]);
+    setSearchQuery("");
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Terminal Header */}
@@ -55,7 +137,7 @@ const Index = () => {
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" className="terminal-font gap-2">
               <ShoppingCart className="h-4 w-4" />
-              <span className="hidden sm:inline">cart(0)</span>
+              <span className="hidden sm:inline">cart({cartItemCount})</span>
             </Button>
           </div>
         </div>
@@ -157,11 +239,7 @@ const Index = () => {
                 <Button
                   variant="outline"
                   className="w-full terminal-font text-sm"
-                  onClick={() => {
-                    setSelectedCategories([]);
-                    setSelectedTags([]);
-                    setMaxPrice([150]);
-                  }}
+                  onClick={clearFilters}
                 >
                   clear_filters()
                 </Button>
@@ -205,13 +283,13 @@ const Index = () => {
 
             {/* Product Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-              {products.map((product) => (
-                <ProductCard key={product.id} product={product} />
+              {filteredProducts.map((product) => (
+                <ProductCard key={product.id} product={product} onAddToCart={addToCart} />
               ))}
             </div>
 
             {/* Empty State */}
-            {products.length === 0 && (
+            {filteredProducts.length === 0 && (
               <div className="terminal-box p-12 text-center">
                 <p className="terminal-font text-terminal-green mb-2">
                   $ ls -all
@@ -229,19 +307,55 @@ const Index = () => {
               <h2 className="terminal-font text-primary font-semibold mb-4">
                 ./cart
               </h2>
-              <div className="space-y-3 mb-4">
-                <div className="text-sm text-muted-foreground terminal-font text-center py-8">
-                  cart.isEmpty()
-                  <br />
-                  <span className="text-xs">// Add items to cart</span>
-                </div>
+              <div className="space-y-3 mb-4 max-h-[400px] overflow-y-auto">
+                {cart.length === 0 ? (
+                  <div className="text-sm text-muted-foreground terminal-font text-center py-8">
+                    cart.isEmpty()
+                    <br />
+                    <span className="text-xs">// Add items to cart</span>
+                  </div>
+                ) : (
+                  cart.map((item) => (
+                    <div key={item.id} className="border border-border rounded p-2 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-sm font-medium flex-1 line-clamp-1">{item.name}</span>
+                        <button
+                          onClick={() => removeFromCart(item.id)}
+                          className="text-muted-foreground hover:text-destructive transition-colors"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => updateQuantity(item.id, -1)}
+                            className="h-6 w-6 flex items-center justify-center border border-border rounded hover:border-primary transition-colors"
+                          >
+                            <Minus className="h-3 w-3" />
+                          </button>
+                          <span className="terminal-font text-sm w-6 text-center">{item.quantity}</span>
+                          <button
+                            onClick={() => updateQuantity(item.id, 1)}
+                            className="h-6 w-6 flex items-center justify-center border border-border rounded hover:border-primary transition-colors"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </button>
+                        </div>
+                        <span className="terminal-font text-sm text-primary font-semibold">
+                          {(item.price * item.quantity).toFixed(2).replace('.', ',')} €
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
               <div className="border-t border-border pt-4">
                 <div className="flex justify-between terminal-font text-sm mb-4">
                   <span className="text-muted-foreground">total:</span>
-                  <span className="text-primary font-semibold">0,00 €</span>
+                  <span className="text-primary font-semibold">{cartTotal.toFixed(2).replace('.', ',')} €</span>
                 </div>
-                <Button disabled className="w-full terminal-font">
+                <Button disabled={cart.length === 0} className="w-full terminal-font">
                   checkout()
                 </Button>
               </div>
@@ -259,7 +373,7 @@ const Index = () => {
             <span className="text-foreground">echo "Made for nerds, by nerds"</span>
           </p>
           <p className="text-xs text-muted-foreground mt-2">
-            NERDCHANDISE v0.1 // Terminal Edition
+            NERDCHANDISE v0.3 // Functional Filters and Cart
           </p>
         </div>
       </footer>

@@ -13,9 +13,10 @@ interface Product {
 
 interface ProductCardProps {
   product: Product;
+  onAddToCart: (productId: number) => void;
 }
 
-const ProductCard = ({ product }: ProductCardProps) => {
+const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
   return (
     <div className="terminal-box p-4 group hover:terminal-glow transition-all duration-300">
       {/* Product Image */}
@@ -57,6 +58,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
           <Button
             size="sm"
             className="terminal-font text-xs gap-1 group/btn"
+            onClick={() => onAddToCart(product.id)}
           >
             <ShoppingCart className="h-3 w-3 group-hover/btn:animate-pulse" />
             <span className="hidden sm:inline">add_to_cart()</span>
